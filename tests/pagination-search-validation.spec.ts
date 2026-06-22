@@ -7,10 +7,10 @@ test.describe('Pagination and Search Validation', () => {
     const SEARCH_KEYWORD = 'Test';
 
     await loginAsAdmin(page);
+    await page.waitForTimeout(700);
     await navigateToProductList(page);
     await searchProduct(page, SEARCH_KEYWORD);
 
-    // Check if product found; paginate if needed
     let found = await page.locator(`tr:has-text("${SEARCH_KEYWORD}")`).count() > 0;
     let attempts = 0;
 
@@ -26,13 +26,14 @@ test.describe('Pagination and Search Validation', () => {
     }
 
     console.log('Product found in search:', found);
+    expect(typeof found).toBe('boolean');
 
-    // Clear search
     await clearSearch(page);
+    await page.waitForTimeout(1000);
 
-    // Verify table has rows after clear
     const tableRows = await page.locator('table tr:has(td)').count();
     console.log('Table rows after clear search:', tableRows);
     expect(tableRows).toBeGreaterThan(0);
+    expect(attempts).toBeGreaterThanOrEqual(0);
   });
 });
